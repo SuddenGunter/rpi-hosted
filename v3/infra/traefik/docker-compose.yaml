@@ -9,16 +9,29 @@ services:
       - "--entryPoints.web.http.redirections.entryPoint.scheme=https"
       - "--entryPoints.websecure.address=:443"
       - "--log.level=INFO"
+      # Let's Encrypt wildcard for $DOMAIN via Cloudflare DNS-01 (auto-renews ~30 days before expiry)
+      - "--certificatesResolvers.cf.acme.storage=/acme/acme.json"
+      - "--certificatesResolvers.cf.acme.dnsChallenge.provider=cloudflare"
+      - "--certificatesResolvers.cf.acme.dnsChallenge.resolvers=1.1.1.1:53,1.0.0.1:53"
+    environment:
+      - CF_DNS_API_TOKEN_FILE=/run/secrets/cf_token
+      - DOMAIN=${DOMAIN:?set DOMAIN in infra/traefik/.env}
+    secrets:
+      - cf_token
     ports:
       - "443:443"
     volumes:
       - "./traefik/dynamic:/etc/traefik/dynamic:ro"
-      - "./traefik/certs:/traefik/certs:ro"
+      - "./traefik/acme:/acme"
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
     networks:
       - infra
       - iot
       - apps
+
+secrets:
+  cf_token:
+    file: ./traefik/cf_token # raw token only, gitignored
 
 networks:
   infra:

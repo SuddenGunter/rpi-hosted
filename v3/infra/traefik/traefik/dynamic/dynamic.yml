@@ -1,7 +1,8 @@
+# Rendered by Traefik as a Go template; DOMAIN comes from infra/traefik/.env (see docker-compose.yaml)
 http:
   routers:
     router-z2m:
-      rule: "Host(`z2m.host.local`)"
+      rule: 'Host(`z2m.{{ env "DOMAIN" }}`)'
       entryPoints:
         - websecure
       service: zigbee2mqtt-svc
@@ -10,7 +11,7 @@ http:
         - hsts
 
     router-dash:
-      rule: "Host(`dash.host.local`)"
+      rule: 'Host(`dash.{{ env "DOMAIN" }}`)'
       entryPoints:
         - websecure
       service: dash-svc
@@ -19,7 +20,7 @@ http:
         - hsts
 
     router-nodered:
-      rule: "Host(`nodered.host.local`)"
+      rule: 'Host(`nodered.{{ env "DOMAIN" }}`)'
       entryPoints:
         - websecure
       service: nodered-svc
@@ -50,6 +51,9 @@ http:
 tls:
   stores:
     default:
-      defaultCertificate:
-        certFile: /traefik/certs/fullchain.pem
-        keyFile: /traefik/certs/privkey.pem
+      defaultGeneratedCert:
+        resolver: cf
+        domain:
+          main: '{{ env "DOMAIN" }}'
+          sans:
+            - '*.{{ env "DOMAIN" }}'

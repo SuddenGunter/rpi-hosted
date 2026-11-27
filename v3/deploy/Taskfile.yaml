@@ -12,6 +12,7 @@ tasks:
     cmds:
       - task: compose
         vars:
+          VOLUME_PATH: "./infra/traefik/traefik/acme"
           NETWORK: "infra"
           APP: "traefik"
   apps:

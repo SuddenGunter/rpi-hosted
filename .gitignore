@@ -16,3 +16,7 @@ v3/iot/mqtt/zigbee2mqtt/state.json
 *prod.env
 
 .DS_Store
+# cloudflare token + traefik acme storage (never commit)
+cf_token.txt
+v3/infra/traefik/traefik/cf_token
+v3/infra/traefik/traefik/acme/
