@@ -28,7 +28,7 @@ services:
         networks:
             - iot
     nodered:
-      image: nodered/node-red:4.1.17-18
+      image: nodered/node-red:4.1.18-18
       restart: unless-stopped
       depends_on:
           - mqtt
