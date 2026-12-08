@@ -12,3 +12,6 @@ chmod 600 traefik/cf_token
 ```
 
 Then deploy as usual (`task deploy-all` from `v3/`).
+
+Dashboard (read-only view of routers/services/middlewares/TLS): `https://traefik.$DOMAIN/dashboard/`
+(router `router-traefik` → `api@internal` in `traefik/dynamic/dynamic.yml`; LAN-only, no auth).

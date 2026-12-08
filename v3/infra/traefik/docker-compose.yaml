@@ -4,6 +4,7 @@ services:
     restart: unless-stopped
     command:
       - "--providers.file.directory=/etc/traefik/dynamic"
+      - "--api.dashboard=true" # dashboard via router-traefik (api@internal), no insecure :8080
       - "--entryPoints.web.address=:80"
       - "--entryPoints.web.http.redirections.entryPoint.to=websecure"
       - "--entryPoints.web.http.redirections.entryPoint.scheme=https"
