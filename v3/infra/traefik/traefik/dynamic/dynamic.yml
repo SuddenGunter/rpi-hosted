@@ -28,6 +28,15 @@ http:
       middlewares:
         - hsts
 
+    router-traefik:
+      rule: 'Host(`traefik.{{ env "DOMAIN" }}`)'
+      entryPoints:
+        - websecure
+      service: api@internal  # built-in: serves /dashboard/ and /api
+      tls: true
+      middlewares:
+        - hsts
+
   services:
     zigbee2mqtt-svc:
       loadBalancer:
