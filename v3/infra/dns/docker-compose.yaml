@@ -1,0 +1,14 @@
+services:
+  coredns:
+    image: coredns/coredns:1.15.0
+    restart: unless-stopped
+    command: ["-conf", "/etc/coredns/Corefile"]
+    environment:
+      - DOMAIN=${DOMAIN:?set DOMAIN in infra/dns/.env}
+      - LAN_IP=${LAN_IP:?set LAN_IP in infra/dns/.env}
+    ports:
+      # bind to the LAN IP only: systemd-resolved holds 127.0.0.53:53
+      - "${LAN_IP}:53:53/udp"
+      - "${LAN_IP}:53:53/tcp"
+    volumes:
+      - "./Corefile:/etc/coredns/Corefile:ro"
