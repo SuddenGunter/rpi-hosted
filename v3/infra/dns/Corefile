@@ -1,0 +1,20 @@
+# LAN DNS for the Pi. {$DOMAIN} and {$LAN_IP} come from infra/dns/.env (host-only).
+
+# Our domain: every name (bare + any subdomain) -> the Pi, where Traefik routes by Host.
+{$DOMAIN} {
+    template IN A {
+        answer "{{ .Name }} 60 IN A {$LAN_IP}"
+    }
+    # AAAA, HTTPS, etc.: empty NOERROR so clients fall back to the A record
+    template ANY ANY {
+        rcode NOERROR
+    }
+    errors
+}
+
+# Everything else: forward to Cloudflare, cache answers.
+. {
+    forward . 1.1.1.1 1.0.0.1
+    cache 300
+    errors
+}

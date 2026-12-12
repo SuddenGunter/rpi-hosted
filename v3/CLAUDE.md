@@ -8,6 +8,8 @@ Self-hosted stack on a Raspberry Pi (`ssh rpi`, repo checked out at `~/rpi-hoste
 - Traefik (`infra/traefik/`) routes everything through the file provider `infra/traefik/traefik/dynamic/dynamic.yml`.
   That file is a Go template: use `{{ env "DOMAIN" }}`, never the real domain. It uses a wildcard Let's Encrypt cert via Cloudflare DNS-01.
   Dashboard: `https://traefik.$DOMAIN/dashboard/`.
+- `infra/dns/`: CoreDNS is the LAN's DNS server (the router hands out the Pi via DHCP). It answers `$DOMAIN` and `*.$DOMAIN` with the Pi's IP and forwards everything else to Cloudflare.
+  The Pi itself resolves via 1.1.1.1 (netplan), so `git pull` works while containers are stopped. While containers are stopped during a deploy, LAN devices have no DNS.
 
 ## Change flow
 Never edit files on the Pi or scp them over. Every change goes through git:
@@ -33,6 +35,7 @@ and the affected `https://<app>.$DOMAIN` URLs / the Traefik dashboard.
 Never commit secrets or the real domain. Host-only, gitignored, created once on the Pi via ssh:
 - `infra/traefik/.env`: `DOMAIN=...`
 - `infra/traefik/traefik/cf_token`: raw Cloudflare API token (chmod 600)
+- `infra/dns/.env`: `DOMAIN=...` and `LAN_IP=<Pi LAN IP>`
 
 The Pi also has uncommitted local overrides (e.g. dash.env, mqtt creds, zigbee2mqtt config). That's why the deploy uses stash/pop.
 A new secret goes in a gitignored file, gets documented in that app's README, and is created on the Pi over ssh.
