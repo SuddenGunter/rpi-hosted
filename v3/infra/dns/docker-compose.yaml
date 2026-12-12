@@ -6,6 +6,7 @@ services:
     environment:
       - DOMAIN=${DOMAIN:?set DOMAIN in infra/dns/.env}
       - LAN_IP=${LAN_IP:?set LAN_IP in infra/dns/.env}
+      - ROUTER_IP=${ROUTER_IP:?set ROUTER_IP in infra/dns/.env}
     ports:
       # bind to the LAN IP only: systemd-resolved holds 127.0.0.53:53
       - "${LAN_IP}:53:53/udp"

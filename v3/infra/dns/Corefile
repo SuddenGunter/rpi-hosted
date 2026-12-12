@@ -1,4 +1,4 @@
-# LAN DNS for the Pi. {$DOMAIN} and {$LAN_IP} come from infra/dns/.env (host-only).
+# LAN DNS for the Pi. {$DOMAIN}, {$LAN_IP} and {$ROUTER_IP} come from infra/dns/.env (host-only).
 
 # Our domain: every name (bare + any subdomain) -> the Pi, where Traefik routes by Host.
 {$DOMAIN} {
@@ -9,6 +9,12 @@
     template ANY ANY {
         rcode NOERROR
     }
+    errors
+}
+
+# ASUS router admin page: only the router's own DNS knows this name (public DNS has none).
+router.asus.com {
+    forward . {$ROUTER_IP}
     errors
 }
 
