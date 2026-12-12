@@ -21,7 +21,8 @@
       "matchPackageNames": [
         "traefik",
         "koenkk/zigbee2mqtt",
-        "ghcr.io/suddengunter/docker-qbittorrent-wireguard"
+        "ghcr.io/suddengunter/docker-qbittorrent-wireguard",
+        "coredns/coredns"
       ],
       "automerge": false
     }

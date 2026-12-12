@@ -12,15 +12,10 @@
     errors
 }
 
-# ASUS router admin page: only the router's own DNS knows this name (public DNS has none).
-router.asus.com {
-    forward . {$ROUTER_IP}
-    errors
-}
-
-# Everything else: forward to Cloudflare, cache answers.
+# Everything else: forward to the router, cache answers. The router knows local names
+# (nas, rpi, reverse lookups, router.asus.com) and forwards the rest to its WAN DNS.
 . {
-    forward . 1.1.1.1 1.0.0.1
+    forward . {$ROUTER_IP}
     cache 300
     errors
 }
