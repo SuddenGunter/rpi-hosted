@@ -14,6 +14,7 @@ Everything is sent by one bot to one group chat, so clients need neither the bot
 cat > .env <<'END'
 TELEGRAM_BOT_TOKEN=123456789:AA...
 TELEGRAM_CHAT_ID=-100...
+APPRISE_PASSWORD=...   # clients log in with it, generate with: openssl rand -hex 24
 END
 chmod 600 .env
 ```
@@ -27,6 +28,9 @@ The chat id changes if Telegram upgrades the group to a supergroup. Update `.env
 `POST https://apprise.$DOMAIN/notify`, or `http://apprise:8000/notify` from containers on the `apps` and `iot` networks
 (e.g. Node-RED, which can't resolve `*.$DOMAIN`).
 
+Every request needs HTTP basic auth: user `notify`, password `APPRISE_PASSWORD` from `.env`.
+There is no web UI, so opening the address in a browser doesn't work. Only the API does.
+
 | Field    | Required                | Notes                                                      |
 | -------- | ----------------------- | ---------------------------------------------------------- |
 | `body`   | yes, unless files are attached | over 4096 characters is split into several messages |
@@ -35,13 +39,13 @@ The chat id changes if Telegram upgrades the group to a supergroup. Update `.env
 | `attach` | no                      | multipart file upload, up to 50 MB                         |
 
 ```sh
-curl "https://apprise.$DOMAIN/notify" -H 'Content-Type: application/json' \
+curl -u "notify:$APPRISE_PASSWORD" "https://apprise.$DOMAIN/notify" -H 'Content-Type: application/json' \
   -d '{"title": "Backup failed", "body": "disk is full"}'
 
-curl "https://apprise.$DOMAIN/notify" -F title=Report -F body='see attached' -F attach=@report.pdf
+curl -u "notify:$APPRISE_PASSWORD" "https://apprise.$DOMAIN/notify" -F title=Report -F body='see attached' -F attach=@report.pdf
 ```
 
-`200` means Telegram accepted the message. Any other status means it wasn't fully delivered.
+`200` means Telegram accepted the message, `401` means a missing or wrong password. Any other status means it wasn't fully delivered.
 There is no retry queue, so clients that care must retry.
 
-LAN-only, no auth: anyone who can reach it can post to the group.
+LAN-only. All clients share one password; to change it, edit `.env` and run `task deploy:apps`.
