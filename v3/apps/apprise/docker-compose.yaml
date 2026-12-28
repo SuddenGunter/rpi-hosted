@@ -26,8 +26,12 @@ services:
       - 8000/tcp
     networks:
       - apps
+      - iot # lets nodered use http://apprise:8000
 
 networks:
   apps:
     name: apps
+    external: true
+  iot:
+    name: iot
     external: true

@@ -18,11 +18,14 @@ END
 chmod 600 .env
 ```
 
+4. Point `apprise.$DOMAIN` at the Pi wherever the other app hostnames are defined (`/etc/hosts`, VPS CoreDNS).
+
 The chat id changes if Telegram upgrades the group to a supergroup. Update `.env` and redeploy if that happens.
 
 ## Usage
 
-`POST https://apprise.$DOMAIN/notify`, or `http://apprise:8000/notify` from containers on the `apps` network.
+`POST https://apprise.$DOMAIN/notify`, or `http://apprise:8000/notify` from containers on the `apps` and `iot` networks
+(e.g. Node-RED, which can't resolve `*.$DOMAIN`).
 
 | Field    | Required                | Notes                                                      |
 | -------- | ----------------------- | ---------------------------------------------------------- |
