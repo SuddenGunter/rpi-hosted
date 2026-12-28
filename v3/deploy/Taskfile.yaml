@@ -21,6 +21,10 @@ tasks:
         vars:
           NETWORK: "apps"
           APP: "dash"
+      - task: compose
+        vars:
+          NETWORK: "apps"
+          APP: "apprise"
   compose:
     vars:
       VOLUME_PATH: '{{default "" .VOLUME_PATH}}'

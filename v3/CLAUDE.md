@@ -33,6 +33,7 @@ and the affected `https://<app>.$DOMAIN` URLs / the Traefik dashboard.
 Never commit secrets or the real domain. Host-only, gitignored, created once on the Pi via ssh:
 - `infra/traefik/.env`: `DOMAIN=...`
 - `infra/traefik/traefik/cf_token`: raw Cloudflare API token (chmod 600)
+- `apps/apprise/.env`: `TELEGRAM_BOT_TOKEN=...`, `TELEGRAM_CHAT_ID=...`
 
 The Pi also has uncommitted local overrides (e.g. dash.env, mqtt creds, zigbee2mqtt config). That's why the deploy uses stash/pop.
 A new secret goes in a gitignored file, gets documented in that app's README, and is created on the Pi over ssh.

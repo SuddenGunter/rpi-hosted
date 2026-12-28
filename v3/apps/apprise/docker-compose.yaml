@@ -1,0 +1,37 @@
+services:
+  apprise:
+    image: caronc/apprise:2.4.0
+    restart: unless-stopped
+    user: "1000:1000"
+    environment:
+      # The only destination: used for every POST /notify that doesn't bring its own "urls".
+      # overflow=split: telegram rejects messages over 4096 chars, so send long ones in parts
+      - APPRISE_STATELESS_URLS=tgram://${TELEGRAM_BOT_TOKEN:?set TELEGRAM_BOT_TOKEN in apps/apprise/.env}/${TELEGRAM_CHAT_ID:?set TELEGRAM_CHAT_ID in apps/apprise/.env}/?overflow=split
+      - APPRISE_ALLOW_SERVICES=tgram # telegram only
+      - APPRISE_STATEFUL_MODE=disabled # no saved configs, everything comes from .env
+      - APPRISE_API_ONLY=yes # no web UI
+      - APPRISE_DEFAULT_FORMAT=text
+      - APPRISE_ATTACH_SIZE=50 # MB, telegram bot upload limit
+      - APPRISE_WORKER_COUNT=1
+      - TZ=Europe/London
+    tmpfs:
+      - /attach:mode=1777 # uploads are only kept while being sent
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/status"]
+      interval: 10s # deploy waits for the first passing check
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    expose:
+      - 8000/tcp
+    networks:
+      - apps
+      - iot # lets nodered use http://apprise:8000
+
+networks:
+  apps:
+    name: apps
+    external: true
+  iot:
+    name: iot
+    external: true
