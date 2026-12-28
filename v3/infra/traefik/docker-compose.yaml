@@ -10,6 +10,11 @@ services:
       - "--entryPoints.web.http.redirections.entryPoint.scheme=https"
       - "--entryPoints.websecure.address=:443"
       - "--log.level=INFO"
+      # scraped by infra/alloy, port is not published on the host
+      - "--entryPoints.metrics.address=:9999"
+      - "--metrics.prometheus=true"
+      - "--metrics.prometheus.entryPoint=metrics"
+      - "--metrics.prometheus.addRoutersLabels=true"
       # Let's Encrypt wildcard for $DOMAIN via Cloudflare DNS-01 (auto-renews ~30 days before expiry)
       - "--certificatesResolvers.cf.acme.storage=/acme/acme.json"
       - "--certificatesResolvers.cf.acme.dnsChallenge.provider=cloudflare"
@@ -19,8 +24,12 @@ services:
       - DOMAIN=${DOMAIN:?set DOMAIN in infra/traefik/.env}
     secrets:
       - cf_token
+    labels:
+      - "__alloy_export=true"
     ports:
       - "443:443"
+    expose:
+      - 9999/tcp
     volumes:
       - "./traefik/dynamic:/etc/traefik/dynamic:ro"
       - "./traefik/acme:/acme"

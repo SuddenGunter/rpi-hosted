@@ -1,0 +1,30 @@
+services:
+  alloy:
+    image: grafana/alloy:v1.23.0
+    restart: unless-stopped
+    command:
+      - run
+      - --storage.path=/var/lib/alloy/data
+      - --disable-reporting
+      - /etc/alloy/config.alloy
+    # host namespaces + the mounts below: report the Pi's metrics, not the container's
+    network_mode: host
+    pid: host
+    environment:
+      - GRAFANA_CLOUD_PROM_URL=${GRAFANA_CLOUD_PROM_URL:?set GRAFANA_CLOUD_PROM_URL in infra/alloy/.env}
+      - GRAFANA_CLOUD_PROM_USER=${GRAFANA_CLOUD_PROM_USER:?set GRAFANA_CLOUD_PROM_USER in infra/alloy/.env}
+      - GRAFANA_CLOUD_TOKEN=${GRAFANA_CLOUD_TOKEN:?set GRAFANA_CLOUD_TOKEN in infra/alloy/.env}
+    volumes:
+      - ./config.alloy:/etc/alloy/config.alloy:ro
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/host/root:ro,rslave
+      - /run/udev/data:/run/udev/data:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    tmpfs:
+      - /var/lib/alloy/data:size=128m # send buffer, kept off the SSD; lost on restart
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
