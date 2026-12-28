@@ -1,0 +1,35 @@
+services:
+  rpmon:
+    image: ghcr.io/suddengunter/rpmon:v0.3
+    restart: unless-stopped
+    env_file:
+      - path: .env # RPMON_SOURCE, RPMON_APPRISE_PASSWORD, RPMON_PUPPY_NAME
+        format: raw # a "$" in a password is not a variable
+    environment:
+      - RPMON_APPRISE_URL=http://apprise:8000/notify # containers can't resolve *.$DOMAIN
+      - TZ=Europe/London
+    labels:
+      - "__alloy_export=true" # metrics, see infra/alloy
+    # Only checks that rpmon runs. A camera that is offline shouldn't fail the deploy,
+    # that's what the rpmon_source_up metric is for.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9999/metrics', timeout=3)"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s # deploy waits for the first passing check
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    expose:
+      - 9999/tcp
+    networks:
+      - apps
+
+networks:
+  apps:
+    name: apps
+    external: true

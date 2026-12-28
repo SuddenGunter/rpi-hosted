@@ -6,7 +6,7 @@ The free plan allows 10k active series and keeps 14 days.
 It collects:
 
 - the Pi itself: CPU, memory, disk, network, temperature
-- containers with the `__alloy_export=true` label that serve `/metrics` on port 9999 (currently Traefik)
+- containers with the `__alloy_export=true` label that serve `/metrics` on port 9999 (Traefik, rpmon)
 
 Alloy uses the host's network and PID namespaces, mounts `/` read-only and has the Docker socket. Treat it as root on the Pi.
 
