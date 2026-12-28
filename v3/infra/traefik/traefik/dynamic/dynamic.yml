@@ -28,6 +28,15 @@ http:
       middlewares:
         - hsts
 
+    router-apprise:
+      rule: 'Host(`apprise.{{ env "DOMAIN" }}`)'
+      entryPoints:
+        - websecure
+      service: apprise-svc
+      tls: true
+      middlewares:
+        - hsts
+
     router-traefik:
       rule: 'Host(`traefik.{{ env "DOMAIN" }}`)'
       entryPoints:
@@ -50,6 +59,10 @@ http:
       loadBalancer:
         servers:
           - url: "http://nodered:1880"
+    apprise-svc:
+      loadBalancer:
+        servers:
+          - url: "http://apprise:8000"
 
   middlewares:
     hsts:
