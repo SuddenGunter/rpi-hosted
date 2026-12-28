@@ -29,6 +29,10 @@ tasks:
         vars:
           NETWORK: "apps"
           APP: "apprise"
+      - task: compose
+        vars:
+          NETWORK: "apps"
+          APP: "rpmon"
   compose:
     vars:
       VOLUME_PATH: '{{default "" .VOLUME_PATH}}'
