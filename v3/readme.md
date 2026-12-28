@@ -12,11 +12,7 @@ Infra handles reverse-proxy, metrics collection etc.
 
 ### metrics
 
-I use grafana cloud for metrics and logs storage and grafana alloy for collection. My config is backed up in infra/metrics, don't forget to add your own usernames/urls/api keys.
-
-It exports metrics from host, cadvisor and :9999/metrics from all containers that have `__alloy_export=true` label.
-
-For cadvisor to work you must run alloy as root.
+Grafana Alloy collects metrics from the Pi and from labelled containers, and sends them to Grafana Cloud. See [infra/alloy](infra/alloy/readme.md).
 
 ### traefik
 
@@ -37,7 +33,7 @@ To deploy use `task deploy:infra`
 
 ### mqtt
 
-MQTT directory deploys zigbee2mqtt and eclipse mosquitto. Mqtt-exporter exportes all metrics from zigbee2mqtt topics. It generates A LOT of metrics (5K+ series right from the srtart), so be careful if using cloud based metrics storage.
+MQTT directory deploys zigbee2mqtt and eclipse mosquitto.
 
 My setup is for connbee II, which is usually being mounted on the host system as `/dev/ttyACM0`. If you use another zigbee donngle, you might need to update `mqtt/zigbee2mqtt/configuration.yaml` and `docker-compose.yaml` to use your device.
 

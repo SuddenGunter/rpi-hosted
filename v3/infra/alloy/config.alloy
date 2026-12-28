@@ -1,0 +1,97 @@
+// Pi host metrics + /metrics of labelled containers -> Grafana Cloud.
+// Credentials come from infra/alloy/.env (see docker-compose.yaml).
+
+prometheus.remote_write "grafana_cloud" {
+	endpoint {
+		url = sys.env("GRAFANA_CLOUD_PROM_URL")
+
+		basic_auth {
+			username = sys.env("GRAFANA_CLOUD_PROM_USER")
+			password = sys.env("GRAFANA_CLOUD_TOKEN")
+		}
+	}
+}
+
+// --- host ---
+
+prometheus.exporter.unix "host" {
+	procfs_path = "/host/proc"
+	sysfs_path  = "/host/sys"
+	rootfs_path = "/host/root"
+
+	disable_collectors = ["ipvs", "btrfs", "infiniband", "xfs", "zfs"]
+
+	filesystem {
+		fs_types_exclude     = "^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|tmpfs|fusectl|hugetlbfs|iso9660|mqueue|nsfs|overlay|proc|procfs|pstore|rpc_pipefs|securityfs|selinuxfs|squashfs|sysfs|tracefs)$"
+		mount_points_exclude = "^/(dev|proc|run/credentials/.+|sys|var/lib/docker/.+)($|/)"
+		mount_timeout        = "5s"
+	}
+
+	// docker's virtual interfaces
+	netclass {
+		ignored_devices = "^(veth.*|br-.*|docker0)$"
+	}
+
+	netdev {
+		device_exclude = "^(veth.*|br-.*|docker0)$"
+	}
+}
+
+discovery.relabel "host" {
+	targets = prometheus.exporter.unix.host.targets
+
+	rule {
+		target_label = "instance"
+		replacement  = constants.hostname
+	}
+
+	// the job name Grafana Cloud's Linux dashboards expect
+	rule {
+		target_label = "job"
+		replacement  = "integrations/node_exporter"
+	}
+}
+
+prometheus.scrape "host" {
+	targets         = discovery.relabel.host.output
+	forward_to      = [prometheus.remote_write.grafana_cloud.receiver]
+	scrape_interval = "60s"
+}
+
+// --- containers: label `__alloy_export=true`, metrics on an exposed port 9999 ---
+
+discovery.docker "apps" {
+	host = "unix:///var/run/docker.sock"
+
+	filter {
+		name   = "label"
+		values = ["__alloy_export=true"]
+	}
+}
+
+discovery.relabel "apps" {
+	targets = discovery.docker.apps.targets
+
+	// discovery returns one target per exposed port
+	rule {
+		source_labels = ["__meta_docker_port_private"]
+		regex         = "9999"
+		action        = "keep"
+	}
+
+	rule {
+		source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+		target_label  = "job"
+	}
+
+	rule {
+		target_label = "instance"
+		replacement  = constants.hostname
+	}
+}
+
+prometheus.scrape "apps" {
+	targets         = discovery.relabel.apps.output
+	forward_to      = [prometheus.remote_write.grafana_cloud.receiver]
+	scrape_interval = "60s"
+}
