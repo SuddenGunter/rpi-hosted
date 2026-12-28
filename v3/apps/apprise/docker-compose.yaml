@@ -10,6 +10,9 @@ services:
       - APPRISE_ALLOW_SERVICES=tgram # telegram only
       - APPRISE_STATEFUL_MODE=disabled # no saved configs, everything comes from .env
       - APPRISE_API_ONLY=yes # no web UI
+      - APPRISE_AUTH_REQUIRED=yes # HTTP basic auth on every endpoint, including /status
+      - APPRISE_USER=notify
+      - APPRISE_PASSWORD=${APPRISE_PASSWORD:?set APPRISE_PASSWORD in apps/apprise/.env}
       - APPRISE_DEFAULT_FORMAT=text
       - APPRISE_ATTACH_SIZE=50 # MB, telegram bot upload limit
       - APPRISE_WORKER_COUNT=1
@@ -17,7 +20,7 @@ services:
     tmpfs:
       - /attach:mode=1777 # uploads are only kept while being sent
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:8000/status"]
+      test: ["CMD-SHELL", 'curl -fsS -u "$$APPRISE_USER:$$APPRISE_PASSWORD" http://localhost:8000/status']
       interval: 10s # deploy waits for the first passing check
       timeout: 5s
       retries: 3
