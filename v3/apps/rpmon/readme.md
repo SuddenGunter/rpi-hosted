@@ -3,6 +3,9 @@
 [Puppy monitor](https://github.com/SuddenGunter/rpmon): listens to the camera's audio, recognises barks, whines and howls,
 and sends a Telegram message through [apprise](../apprise/readme.md).
 
+The message comes with the last 5 s of audio as a voice message, so the group can hear whoever is talking near the
+camera. To send text only, add `RPMON_CLIP_SECONDS=0` to `.env`.
+
 ## Setup
 
 Create `.env` in this directory on the Pi (gitignored). `task deploy:apps` fails without it:
