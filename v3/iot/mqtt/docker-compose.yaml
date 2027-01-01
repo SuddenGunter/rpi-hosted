@@ -13,7 +13,7 @@ services:
           - iot
     zigbee2mqtt:
         restart: unless-stopped
-        image: koenkk/zigbee2mqtt:2.14
+        image: koenkk/zigbee2mqtt:2.15
         depends_on:
             - mqtt
         volumes:
